@@ -1,0 +1,422 @@
+// Modelo de dados do Radar do Concurseiro (manual, seção 10).
+
+generator client {
+  provider             = "prisma-client"
+  output               = "../src/generated"
+  moduleFormat         = "esm"
+  importFileExtension  = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum Plano {
+  gratis
+  pago
+}
+
+enum Papel {
+  usuario
+  admin
+}
+
+enum Esfera {
+  federal
+  estadual
+  municipal
+}
+
+enum Escolaridade {
+  fundamental
+  medio
+  tecnico
+  superior
+}
+
+enum StatusDocumento {
+  baixado
+  extraido
+  processado
+  erro
+}
+
+enum Revisao {
+  pendente
+  aprovado
+  corrigido
+  descartado
+}
+
+enum StatusConcurso {
+  previsto
+  aberto
+  em_andamento
+  homologado
+  expirado
+  cancelado
+}
+
+enum TipoEvento {
+  abertura
+  retificacao
+  local_prova
+  gabarito
+  resultado_preliminar
+  resultado_final
+  homologacao
+  nomeacao
+  convocacao
+  prorrogacao
+  cancelamento
+  previsao
+  outro
+}
+
+enum Coluna {
+  previsao
+  inscricoes
+  inscrito
+  resultado
+  aprovado
+  nomeado
+  arquivo
+}
+
+enum MotivoArquivo {
+  reprovado
+  desistiu
+  nao_inscrito
+  expirado
+  cancelado
+  concluido
+}
+
+enum OrigemMudanca {
+  automatico
+  manual
+}
+
+enum NivelConfianca {
+  alta
+  media
+  baixa
+}
+
+enum TipoCanal {
+  push
+  email
+  telegram
+}
+
+enum PrioridadeAlerta {
+  critica
+  alta
+  normal
+}
+
+// ---------- Usuários ----------
+
+model Usuario {
+  id                 String   @id @default(uuid()) @db.Uuid
+  email              String   @unique
+  nomeInscricao      String?  @map("nome_inscricao")
+  nomeNormalizado    String?  @map("nome_normalizado")
+  fuso               String   @default("America/Cuiaba")
+  plano              Plano    @default(gratis)
+  papel              Papel    @default(usuario)
+  /// Canais escolhidos por tipo de alerta, ex.: { "nomeacao": ["push", "email"] }
+  preferenciasAlerta Json     @default("{}") @map("preferencias_alerta")
+  criadoEm           DateTime @default(now()) @map("created_at")
+  atualizadoEm       DateTime @updatedAt @map("updated_at")
+
+  perfil             PerfilInteresse?
+  inscricoes         Inscricao[]
+  mencoes            MencaoNome[]
+  canais             CanalUsuario[]
+  alertas            Alerta[]
+  concursosIgnorados ConcursoIgnorado[]
+  linksMagicos       LinkMagico[]
+
+  @@index([nomeNormalizado])
+  @@map("usuario")
+}
+
+model LinkMagico {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiraEm  DateTime  @map("expira_em")
+  usadoEm   DateTime? @map("usado_em")
+  criadoEm  DateTime  @default(now()) @map("created_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("link_magico")
+}
+
+model PerfilInteresse {
+  usuarioId        String         @id @map("usuario_id") @db.Uuid
+  ufs              String[]
+  esferas          Esfera[]
+  escolaridades    Escolaridade[]
+  palavrasChave    String[]       @map("palavras_chave")
+  salarioMinimo    Decimal?       @map("salario_minimo") @db.Decimal(12, 2)
+  aceitaTemporario Boolean        @default(true) @map("aceita_temporario")
+  cidadeProva      String?        @map("cidade_prova")
+  atualizadoEm     DateTime       @updatedAt @map("updated_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("perfil_interesse")
+}
+
+model ConcursoIgnorado {
+  usuarioId  String   @map("usuario_id") @db.Uuid
+  concursoId String   @map("concurso_id") @db.Uuid
+  criadoEm   DateTime @default(now()) @map("created_at")
+
+  usuario  Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  concurso Concurso @relation(fields: [concursoId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, concursoId])
+  @@map("concurso_ignorado")
+}
+
+// ---------- Fontes e documentos ----------
+
+model Fonte {
+  id           String    @id // dou, iomat, amm
+  nome         String
+  ativa        Boolean   @default(true)
+  ultimaColeta DateTime? @map("ultima_coleta")
+
+  documentos Documento[]
+
+  @@map("fonte")
+}
+
+model Documento {
+  id             String          @id @default(uuid()) @db.Uuid
+  fonteId        String          @map("fonte_id")
+  dataEdicao     DateTime        @map("data_edicao") @db.Date
+  edicao         String
+  hashSha256     String          @unique @map("hash_sha256")
+  urlOrigem      String          @map("url_origem")
+  caminhoArquivo String          @map("caminho_arquivo")
+  status         StatusDocumento @default(baixado)
+  erro           String?
+  criadoEm       DateTime        @default(now()) @map("created_at")
+  atualizadoEm   DateTime        @updatedAt @map("updated_at")
+
+  fonte Fonte @relation(fields: [fonteId], references: [id])
+  atos  Ato[]
+
+  @@index([fonteId, dataEdicao])
+  @@map("documento")
+}
+
+model Ato {
+  id           String   @id @default(uuid()) @db.Uuid
+  documentoId  String   @map("documento_id") @db.Uuid
+  titulo       String
+  orgaoTexto   String?  @map("orgao_texto")
+  texto        String
+  pagina       Int?
+  url          String?
+  passouFiltro Boolean  @default(false) @map("passou_filtro")
+  categorias   String[]
+  extracaoJson Json?    @map("extracao_json")
+  /// Prompt, modelo e resposta bruta da IA (auditoria e reprocessamento).
+  auditoriaIa  Json?    @map("auditoria_ia")
+  confianca    Decimal? @db.Decimal(3, 2)
+  revisao      Revisao?
+  criadoEm     DateTime @default(now()) @map("created_at")
+
+  documento Documento    @relation(fields: [documentoId], references: [id], onDelete: Cascade)
+  eventos   Evento[]
+  mencoes   MencaoNome[]
+
+  @@index([documentoId])
+  @@index([revisao])
+  @@map("ato")
+}
+
+// ---------- Concursos ----------
+
+model Concurso {
+  id               String         @id @default(uuid()) @db.Uuid
+  orgao            String
+  orgaoNormalizado String         @map("orgao_normalizado")
+  esfera           Esfera
+  uf               String         @db.Char(2)
+  municipio        String?
+  numeroEdital     String?        @map("numero_edital")
+  ano              Int
+  banca            String?
+  status           StatusConcurso @default(previsto)
+  inscricaoInicio  DateTime?      @map("inscricao_inicio") @db.Date
+  inscricaoFim     DateTime?      @map("inscricao_fim") @db.Date
+  dataProva        DateTime?      @map("data_prova") @db.Date
+  taxa             Decimal?       @db.Decimal(10, 2)
+  validadeMeses    Int?           @map("validade_meses")
+  validadeAte      DateTime?      @map("validade_ate") @db.Date
+  urlEdital        String?        @map("url_edital")
+  slug             String         @unique
+  criadoEm         DateTime       @default(now()) @map("created_at")
+  atualizadoEm     DateTime       @updatedAt @map("updated_at")
+
+  cargos      Cargo[]
+  eventos     Evento[]
+  inscricoes  Inscricao[]
+  ignorados   ConcursoIgnorado[]
+
+  @@index([orgaoNormalizado, numeroEdital, ano])
+  @@index([uf, status])
+  @@map("concurso")
+}
+
+model Cargo {
+  id              String        @id @default(uuid()) @db.Uuid
+  concursoId      String        @map("concurso_id") @db.Uuid
+  nome            String
+  escolaridade    Escolaridade?
+  salario         Decimal?      @db.Decimal(12, 2)
+  vagas           Int?
+  cadastroReserva Boolean       @default(false) @map("cadastro_reserva")
+
+  concurso   Concurso    @relation(fields: [concursoId], references: [id], onDelete: Cascade)
+  inscricoes Inscricao[]
+
+  @@map("cargo")
+}
+
+model Evento {
+  id             String     @id @default(uuid()) @db.Uuid
+  concursoId     String     @map("concurso_id") @db.Uuid
+  atoId          String?    @map("ato_id") @db.Uuid
+  tipo           TipoEvento
+  dataPublicacao DateTime   @map("data_publicacao") @db.Date
+  dataReferencia DateTime?  @map("data_referencia") @db.Date
+  resumo         String
+  trecho         String?
+  url            String?
+  criadoEm       DateTime   @default(now()) @map("created_at")
+
+  concurso  Concurso          @relation(fields: [concursoId], references: [id], onDelete: Cascade)
+  ato       Ato?              @relation(fields: [atoId], references: [id], onDelete: SetNull)
+  historico HistoricoStatus[]
+  alertas   Alerta[]
+
+  @@unique([concursoId, atoId, tipo])
+  @@index([concursoId, dataPublicacao])
+  @@map("evento")
+}
+
+// ---------- Quadro do usuário ----------
+
+model Inscricao {
+  id              String         @id @default(uuid()) @db.Uuid
+  usuarioId       String         @map("usuario_id") @db.Uuid
+  concursoId      String?        @map("concurso_id") @db.Uuid
+  cargoId         String?        @map("cargo_id") @db.Uuid
+  tituloCartao    String         @map("titulo_cartao")
+  coluna          Coluna         @default(previsao)
+  motivoArquivo   MotivoArquivo? @map("motivo_arquivo")
+  /// Sugestão do sistema aguardando confirmação (ex.: arquivar como reprovado).
+  sugestao        Json?
+  numeroInscricao String?        @map("numero_inscricao")
+  taxaPaga        Decimal?       @map("taxa_paga") @db.Decimal(10, 2)
+  nota            Decimal?       @db.Decimal(7, 2)
+  classificacao   Int?
+  prazoPosseAte   DateTime?      @map("prazo_posse_ate") @db.Date
+  observacoes     String?
+  criadoEm        DateTime       @default(now()) @map("created_at")
+  atualizadoEm    DateTime       @updatedAt @map("updated_at")
+
+  usuario   Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  concurso  Concurso?         @relation(fields: [concursoId], references: [id], onDelete: SetNull)
+  cargo     Cargo?            @relation(fields: [cargoId], references: [id], onDelete: SetNull)
+  historico HistoricoStatus[]
+
+  @@unique([usuarioId, concursoId, cargoId])
+  @@index([usuarioId, coluna])
+  @@map("inscricao")
+}
+
+model HistoricoStatus {
+  id          String        @id @default(uuid()) @db.Uuid
+  inscricaoId String        @map("inscricao_id") @db.Uuid
+  de          Coluna?
+  para        Coluna
+  origem      OrigemMudanca
+  eventoId    String?       @map("evento_id") @db.Uuid
+  observacao  String?
+  criadoEm    DateTime      @default(now()) @map("created_at")
+
+  inscricao Inscricao @relation(fields: [inscricaoId], references: [id], onDelete: Cascade)
+  evento    Evento?   @relation(fields: [eventoId], references: [id], onDelete: SetNull)
+
+  @@index([inscricaoId])
+  @@map("historico_status")
+}
+
+model MencaoNome {
+  id                String         @id @default(uuid()) @db.Uuid
+  atoId             String         @map("ato_id") @db.Uuid
+  usuarioId         String         @map("usuario_id") @db.Uuid
+  inscricaoId       String?        @map("inscricao_id") @db.Uuid
+  nivel             NivelConfianca
+  trecho            String
+  confirmadoUsuario Boolean?       @map("confirmado_usuario")
+  criadoEm          DateTime       @default(now()) @map("created_at")
+
+  ato     Ato     @relation(fields: [atoId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([atoId, usuarioId])
+  @@map("mencao_nome")
+}
+
+// ---------- Alertas ----------
+
+model CanalUsuario {
+  id        String    @id @default(uuid()) @db.Uuid
+  usuarioId String    @map("usuario_id") @db.Uuid
+  tipo      TipoCanal
+  /// Inscrição de push (JSON), e-mail ou chat_id do Telegram.
+  destino   String
+  ativo     Boolean   @default(true)
+  criadoEm  DateTime  @default(now()) @map("created_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, tipo, destino])
+  @@map("canal_usuario")
+}
+
+model Alerta {
+  id              String           @id @default(uuid()) @db.Uuid
+  usuarioId       String           @map("usuario_id") @db.Uuid
+  tipo            String
+  prioridade      PrioridadeAlerta
+  eventoId        String?          @map("evento_id") @db.Uuid
+  titulo          String
+  mensagem        String
+  url             String?
+  chaveDedupe     String           @unique @map("chave_dedupe")
+  enviarApos      DateTime         @default(now()) @map("enviar_apos")
+  enviadoEm       DateTime?        @map("enviado_em")
+  canaisEntregues String[]         @map("canais_entregues")
+  /// Resultado de cada tentativa por canal.
+  entregas        Json             @default("[]")
+  criadoEm        DateTime         @default(now()) @map("created_at")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  evento  Evento? @relation(fields: [eventoId], references: [id], onDelete: SetNull)
+
+  @@index([enviadoEm, enviarApos])
+  @@map("alerta")
+}

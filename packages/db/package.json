@@ -1,0 +1,32 @@
+{
+  "name": "@radar/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "prisma": "7.10.1",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "gerar": "CHECKPOINT_DISABLE=1 prisma generate",
+    "build": "pnpm gerar && tsc -p tsconfig.json",
+    "typecheck": "pnpm gerar && tsc --noEmit",
+    "migrar": "CHECKPOINT_DISABLE=1 prisma migrate dev",
+    "migrar:deploy": "CHECKPOINT_DISABLE=1 prisma migrate deploy",
+    "seed": "pnpm build && node prisma/seed.ts",
+    "studio": "CHECKPOINT_DISABLE=1 prisma studio"
+  }
+}
