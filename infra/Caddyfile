@@ -1,0 +1,9 @@
+{$DOMINIO} {
+	encode gzip
+	handle /api/* {
+		reverse_proxy api:3333
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

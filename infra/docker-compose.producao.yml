@@ -1,0 +1,81 @@
+# Produção em uma VPS (manual, seção 6.3). Uso, na raiz do repositório:
+#   cp infra/.env.producao.example infra/.env.producao   # e preencha
+#   docker compose -f infra/docker-compose.producao.yml --env-file infra/.env.producao up -d --build
+x-app: &app
+  restart: unless-stopped
+  env_file: .env.producao
+  environment:
+    DATABASE_URL: postgresql://radar:${POSTGRES_SENHA}@postgres:5432/radarconcurseiro
+    REDIS_URL: redis://redis:6379
+    S3_ENDPOINT: http://s3:8333
+    WEB_URL: https://${DOMINIO}
+  depends_on: [postgres, redis, s3]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA}
+      POSTGRES_DB: radarconcurseiro
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes: [redisdata:/data]
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.port=8333
+    volumes: [s3data:/data]
+
+  # Aplica as migrations antes de subir a API e o worker.
+  migracoes:
+    <<: *app
+    build: { context: .., target: api }
+    restart: 'no'
+    working_dir: /app/packages/db
+    command: ['pnpm', 'migrar:deploy']
+
+  api:
+    <<: *app
+    build: { context: .., target: api }
+    depends_on: { migracoes: { condition: service_completed_successfully } }
+
+  worker:
+    <<: *app
+    build: { context: .., target: worker }
+    depends_on: { migracoes: { condition: service_completed_successfully } }
+
+  web:
+    restart: unless-stopped
+    build:
+      context: ..
+      target: web
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMINIO}/api
+        NEXT_PUBLIC_SITE_URL: https://${DOMINIO}
+    environment:
+      API_URL_INTERNA: http://api:3333/api
+    depends_on: [api]
+
+  # Proxy reverso com HTTPS automático (Let's Encrypt).
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment: { DOMINIO: '${DOMINIO}' }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [web, api]
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:
+  caddydata:
