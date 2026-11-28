@@ -31,7 +31,7 @@ Os pacotes do Nest são apenas ESM, e este projeto também: imports relativos te
 
 - Código, comentários, mensagens, testes e commits em **português**. Os tipos do Conventional Commits continuam em inglês (`feat`, `fix`, `chore`...), pois o commitlint exige.
 - `src/main.ts` cria o app e escuta em `PORT` (padrão 3333) com o prefixo global `/api` e Swagger em `/docs`.
-- `src/app.module.ts` é o módulo raiz, que importa os demais. `AppController` e `AppService` são exemplos.
+- `src/app.module.ts` é o módulo raiz: registra os controllers de cada área (auth, usuários, feed, concursos, quadro, menções, alertas, importação, admin).
 - `src/saude/` expõe `GET /api/saude` (health check com `@nestjs/terminus`).
 - Testes unitários ficam ao lado do código como `*.spec.ts`; o teste e2e fica em `test/`. Rode com `pnpm test` e `pnpm test:e2e`.
 

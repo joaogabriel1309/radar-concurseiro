@@ -30,8 +30,10 @@ export class EmailService {
 
   async enviar(para: string, assunto: string, texto: string) {
     if (!this.transporte) {
-      // Sem SMTP (desenvolvimento): mostra o e-mail no log.
-      this.logger.warn(`SMTP_URL não configurado. E-mail para ${para}: ${assunto}\n${texto}`);
+      // Sem SMTP (desenvolvimento): mostra o e-mail no log, com os links em linhas próprias
+      // para o terminal não quebrar nem cortar a URL.
+      this.logger.warn(`SMTP_URL não configurado. E-mail para ${para}: ${assunto}`);
+      console.log(`\n${texto}\n`);
       return;
     }
     await this.transporte.sendMail({
