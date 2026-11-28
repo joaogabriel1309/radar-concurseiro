@@ -39,6 +39,15 @@ describe('compatibilidade com o perfil (F1)', () => {
     ).toBe(false);
   });
 
+  it('palavra-chave casa com a sigla do cargo (TI = Tecnologia da Informação)', () => {
+    const cargoTi = {
+      nome: 'Técnico em Tecnologia da Informação',
+      escolaridade: 'superior' as const,
+      salario: 6000,
+    };
+    expect(concursoCompativel(perfil, { ...concurso, cargos: [cargoTi] })).toBe(true);
+  });
+
   it('perfil vazio aceita qualquer concurso', () => {
     const vazio = {
       ufs: [],

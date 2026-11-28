@@ -1,5 +1,22 @@
 import type { Escolaridade, Esfera } from './dominio.js';
-import { normalizarTexto } from './nomes.js';
+import { nomeSemPreposicoes, normalizarTexto } from './nomes.js';
+
+/** Siglas das sequências de palavras: "Tecnologia da Informação" gera "TI". */
+function siglas(texto: string): Set<string> {
+  const palavras = nomeSemPreposicoes(texto).split(' ');
+  const resultado = new Set<string>();
+  for (let i = 0; i < palavras.length; i++) {
+    for (let tamanho = 2; tamanho <= 4 && i + tamanho <= palavras.length; tamanho++) {
+      resultado.add(
+        palavras
+          .slice(i, i + tamanho)
+          .map((p) => p[0])
+          .join(''),
+      );
+    }
+  }
+  return resultado;
+}
 
 export interface PerfilCompatibilidade {
   ufs: string[];
@@ -45,7 +62,8 @@ export function concursoCompativel(
         return false;
       if (!palavras.length) return true;
       const alvo = ` ${normalizarTexto(`${cargo.nome} ${concurso.orgao}`)} `;
-      return palavras.some((p) => alvo.includes(` ${p} `) || alvo.includes(` ${p}`));
+      const siglasCargo = siglas(cargo.nome);
+      return palavras.some((p) => alvo.includes(` ${p}`) || siglasCargo.has(p));
     })
   );
 }

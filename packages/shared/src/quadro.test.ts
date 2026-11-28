@@ -36,6 +36,11 @@ describe('regras de transição por evento (seção 5.2)', () => {
       para: 'nomeado',
     });
     expect(transicaoPorEvento({ coluna: 'aprovado', tipo: 'nomeacao', nome: 'media' })).toBeNull();
+    expect(transicaoPorEvento({ coluna: 'inscrito', tipo: 'nomeacao', nome: 'alta' })).toEqual({
+      acao: 'mover',
+      para: 'nomeado',
+    });
+    expect(transicaoPorEvento({ coluna: 'previsao', tipo: 'nomeacao', nome: 'alta' })).toBeNull();
   });
 
   it('cancelamento só sinaliza, não move', () => {

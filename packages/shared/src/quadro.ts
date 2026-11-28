@@ -49,7 +49,8 @@ export function transicaoPorEvento({ coluna, tipo, nome }: ContextoEvento): Tran
 
     case 'nomeacao':
     case 'convocacao':
-      if (coluna !== 'aprovado' && coluna !== 'resultado') return null;
+      // Movimento para frente: vale mesmo se o usuário não atualizou o quadro após a prova.
+      if (coluna !== 'aprovado' && coluna !== 'resultado' && coluna !== 'inscrito') return null;
       return nome === 'alta' ? { acao: 'mover', para: 'nomeado' } : null;
 
     default:
