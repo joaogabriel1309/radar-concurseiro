@@ -1,0 +1,31 @@
+{
+  "name": "@radar/parsers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@radar/shared": "workspace:*",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
+    "unpdf": "^2.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

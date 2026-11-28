@@ -1,0 +1,17 @@
+<!-- Exemplo escrito à mão no formato dos XMLs do INLABS (não é uma publicação real).
+     Substitua por XMLs reais baixados com uma conta do INLABS. -->
+<xml>
+  <article id="99000001" name="EDITAL Nº 1, DE 25 DE NOVEMBRO DE 2026" pubName="DO3" artType="Edital" pubDate="27/11/2026" artCategory="Ministério da Educação/Instituto Federal de Mato Grosso/Reitoria" numberPage="80" pdfPage="https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=27/11/2026&amp;jornal=530&amp;pagina=80">
+    <body>
+      <Identifica><![CDATA[EDITAL Nº 1, DE 25 DE NOVEMBRO DE 2026]]></Identifica>
+      <Ementa><![CDATA[Concurso público para o cargo de Técnico em Tecnologia da Informação.]]></Ementa>
+      <Texto><![CDATA[<p>O REITOR DO INSTITUTO FEDERAL DE MATO GROSSO torna pública a abertura de inscrições do concurso público.</p><p>As inscrições ficam abertas de 01/12/2026 a 30/12/2026.</p>]]></Texto>
+    </body>
+  </article>
+  <article id="99000002" name="PORTARIA Nº 123, DE 26 DE NOVEMBRO DE 2026" pubName="DO2" artType="Portaria" pubDate="27/11/2026" artCategory="Ministério da Educação/Instituto Federal de Mato Grosso" numberPage="12" pdfPage="https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=27/11/2026&amp;jornal=529&amp;pagina=12">
+    <body>
+      <Identifica><![CDATA[PORTARIA Nº 123, DE 26 DE NOVEMBRO DE 2026]]></Identifica>
+      <Texto><![CDATA[<p>Nomear, em virtude de habilitação em concurso público, JOÃO GABRIEL DA SILVA, inscrição 12345, para o cargo de Técnico em TI.</p>]]></Texto>
+    </body>
+  </article>
+</xml>
