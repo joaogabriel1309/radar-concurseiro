@@ -26,6 +26,8 @@ const CONTEXTO_CONCURSO = [
 export function filtrarAto(texto: string): CategoriaFiltro[] {
   const t = ` ${normalizarTexto(texto)} `;
   const temContexto = CONTEXTO_CONCURSO.some((p) => t.includes(p));
+  // Licitações também têm "resultado" e "classificação", mas não são concurso.
+  if (t.includes('LICITA') && !t.includes('CONCURSO') && !t.includes('SELETIVO')) return [];
   return (Object.keys(PALAVRAS_CHAVE) as CategoriaFiltro[]).filter((categoria) => {
     const encontrou = PALAVRAS_CHAVE[categoria].some((p) => t.includes(` ${p}`));
     return encontrou && (categoria === 'abertura' || categoria === 'previsao' || temContexto);

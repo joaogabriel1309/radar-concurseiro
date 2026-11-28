@@ -70,6 +70,14 @@ describe('filtro barato (seção 8.3)', () => {
     expect(filtrarAto('Nomear FULANO para exercer o cargo em comissão de assessor')).toEqual([]);
   });
 
+  it('descarta resultado de licitação', () => {
+    expect(
+      filtrarAto(
+        'RESULTADO DE LICITAÇÃO. Pregão eletrônico. Empresa classificada em primeiro lugar.',
+      ),
+    ).toEqual([]);
+  });
+
   it('descarta atos sem relação com concursos', () => {
     expect(filtrarAto('LEI Nº 13.629. Acrescenta dispositivo à Lei nº 10.349')).toEqual([]);
   });
