@@ -154,12 +154,9 @@ export class ProcessamentoProcessor extends WorkerHost {
     if (resultado.situacao !== 'registrado') return resultado;
 
     // Resultado e nomeação dependem do cruzamento de nomes antes de mover cartões.
+    // Sem jobId fixo: uma revisão aprovada de novo precisa recruzar (alertas já têm dedupe).
     if (EVENTOS_COM_NOMES.has(extracao.tipo_ato) || ato.categorias.includes('pessoal')) {
-      await this.matching.add(
-        'cruzar',
-        { atoId, eventoId: resultado.eventoId },
-        { jobId: `match-${atoId}-${resultado.eventoId}` },
-      );
+      await this.matching.add('cruzar', { atoId, eventoId: resultado.eventoId });
     } else {
       await this.quadro.distribuirEvento(resultado.eventoId);
     }

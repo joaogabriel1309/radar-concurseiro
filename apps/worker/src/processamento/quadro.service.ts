@@ -1,3 +1,4 @@
+import { Prisma as Db } from '@radar/db';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   formatarData,
@@ -50,7 +51,7 @@ export class QuadroService {
       await this.prisma.$transaction([
         this.prisma.inscricao.update({
           where: { id: inscricao.id },
-          data: { coluna: transicao.para, sugestao: undefined },
+          data: { coluna: transicao.para, sugestao: Db.DbNull },
         }),
         this.prisma.historicoStatus.create({
           data: {
