@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
@@ -19,14 +19,8 @@ async function iniciar() {
   // Todas as rotas ficam em /api (ex.: /api/saude).
   app.setGlobalPrefix('api');
 
-  // Valida e converte os dados de entrada usando os DTOs.
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
+  // Valida as entradas com os schemas Zod de @radar/shared (@Body({ schema })).
+  app.useGlobalPipes(new StandardSchemaValidationPipe());
 
   // Documentação da API em /docs.
   const configuracaoSwagger = new DocumentBuilder()
