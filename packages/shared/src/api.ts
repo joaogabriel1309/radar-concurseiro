@@ -89,6 +89,13 @@ export const esquemaCanalPush = z.object({
 
 // ---------- Importação do Trello (F7) ----------
 
+/** Conexão pela API do Trello (chave e token do usuário). */
+export const esquemaConexaoTrello = z.object({
+  chave: z.string().min(10),
+  token: z.string().min(10),
+  quadroId: z.string().min(4),
+});
+
 export const esquemaImportarTrello = z.object({
   /** JSON exportado do quadro do Trello. */
   quadro: z.object({
@@ -110,9 +117,10 @@ export const esquemaImportarTrello = z.object({
 // ---------- Admin (F9) ----------
 
 export const esquemaRevisarAto = z.object({
-  acao: z.enum(['aprovar', 'corrigir', 'descartar', 'mesclar']),
-  /** Extração corrigida (acao = corrigir). */
+  acao: z.enum(['aprovar', 'corrigir', 'descartar']),
+  /** Extração corrigida (acao = corrigir), no formato de esquemaExtracao. */
   extracao: z.unknown().optional(),
-  /** Concurso que deve absorver este (acao = mesclar). */
-  concursoDestinoId: z.uuid().optional(),
 });
+
+/** Mescla um concurso duplicado no concurso de destino. */
+export const esquemaMesclarConcursos = z.object({ destinoId: z.uuid() });
