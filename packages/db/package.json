@@ -23,7 +23,7 @@
   "scripts": {
     "gerar": "CHECKPOINT_DISABLE=1 prisma generate",
     "build": "pnpm gerar && tsc -p tsconfig.json",
-    "typecheck": "pnpm gerar && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "migrar": "CHECKPOINT_DISABLE=1 prisma migrate dev",
     "migrar:deploy": "CHECKPOINT_DISABLE=1 prisma migrate deploy",
     "seed": "pnpm build && node prisma/seed.ts",
