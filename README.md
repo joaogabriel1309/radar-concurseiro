@@ -15,7 +15,7 @@ packages/
 ```bash
 corepack enable          # habilita o pnpm
 pnpm install
-docker compose up -d     # Postgres (5432) + Redis (6379)
+docker compose up -d     # Postgres (5433) + Redis (6379)
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 pnpm dev                 # sobe api + web + shared em watch

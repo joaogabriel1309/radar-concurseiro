@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: radar
       POSTGRES_DB: radarconcurseiro
     ports:
-      - '5432:5432'
+      - '5433:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -17,5 +17,17 @@ services:
     ports:
       - '6379:6379'
 
+  # Armazenamento S3 compatível (SeaweedFS) para os arquivos originais das edições.
+  # Em desenvolvimento roda sem autenticação; em produção use um S3 com credenciais.
+  s3:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -dir=/data -s3 -s3.port=8333
+    ports:
+      - '8333:8333'
+    volumes:
+      - s3data:/data
+
 volumes:
   pgdata:
+  s3data:
