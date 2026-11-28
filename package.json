@@ -8,7 +8,12 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:e2e": "pnpm --filter @radar/api test:e2e",
+    "db:migrar": "pnpm --filter @radar/db migrar",
+    "db:seed": "pnpm --filter @radar/db seed",
+    "db:studio": "pnpm --filter @radar/db studio",
+    "coletar": "pnpm --filter @radar/worker coletar"
   },
   "engines": {
     "node": ">=20"
