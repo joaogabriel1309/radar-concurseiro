@@ -1,11 +1,14 @@
-import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { ConsoleLogger, StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 
 async function iniciar() {
-  const app = await NestFactory.create(AppModule);
+  // Em produção, logs em JSON (uma linha por evento) para rastrear um alerta até a origem.
+  const app = await NestFactory.create(AppModule, {
+    logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
+  });
 
   // Cabeçalhos HTTP de segurança.
   app.use(helmet());
